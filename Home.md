@@ -1,4 +1,4 @@
-# gamemaker-project-template wiki
+# sandbox-test wiki
 
 This wiki covers day-to-day operation of this repository's CI/CD setup: a Gitflow-style branching model wired up to
 GitHub Actions and semantic-release, built for GameMaker projects but not GameMaker-specific in how the pipeline
@@ -20,8 +20,8 @@ repo's own files: one-time setup, GitHub-side configuration, and troubleshooting
 ## Pages
 
 [Installation](Installation.md) walks through turning a freshly generated copy of this template into a working project
-— renaming the placeholder GameMaker project via `setup-project.sh`, the package.json fields that must be changed,
-Node setup, and the GitHub App credentials the pipeline needs to run at all.
+— running `setup-project.sh` to rename the placeholder GameMaker project and patch `package.json`'s identifying
+fields, Node setup, and the GitHub App credentials the pipeline needs to run at all.
 
 [Configuration](Configuration.md) covers everything set up on GitHub's side rather than in a checked-in file:
 repository secrets, the `preview` environment, branch protection rules and rulesets, and merge queue — plus a
