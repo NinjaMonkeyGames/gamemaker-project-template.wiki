@@ -8,18 +8,19 @@ explain.
 
 **Cause:** `release.config.js` doesn't set an explicit `repositoryUrl` for semantic-release, so semantic-release falls
 back to reading the repository URL out of `package.json`'s `repository.url` field. If this project was generated from
-the `sandbox-test` template and that field was never updated, it still points at the *template's* repository, not this
-one. On every release run, semantic-release checks the local branch against the remote it thinks it's tracking (from
-that URL) — since that's a completely different repository with a completely different commit history, the two never
-match, and semantic-release refuses to publish, reporting the branch as "behind" no matter how up to date it actually
-is.
+the `gamemaker-project-template` template and that field was never updated, it still points at the *template's*
+repository, not this one. On every release run, semantic-release checks the local branch against the remote it thinks
+it's tracking (from that URL) — since that's a completely different repository with a completely different commit
+history, the two never match, and semantic-release refuses to publish, reporting the branch as "behind" no matter how
+up to date it actually is.
 
-**Fix:** `setup-project.sh` (see [Installation](Installation.md#2-run-setup-projectsh)) patches `repository.url`
+**Fix:** `setup-project.sh` (see [Installation][installation-setup]) patches `repository.url`
 (along with `name`, `description`, `homepage`, and `bugs.url`) automatically as part of its one-time setup run — this
 is the step most likely to get skipped when generating a new project from the template, since nothing fails until
 the first release attempt. If the script was never run, or the project has since moved to a different GitHub org/user
 than the one it was generated under, open `package.json` and check `repository.url` by hand — it should describe your
-actual project, not `sandbox-test`. Update it to `git+https://github.com/<your-org>/<your-repo>.git` and push.
+actual project, not `gamemaker-project-template`. Update it to `git+https://github.com/<your-org>/<your-repo>.git` and
+push.
 
 ## Duplicate `Signed-off-by` lines in the squash-merge commit box
 
@@ -132,7 +133,7 @@ feature stopped working.
 
 **Fix:** check any ruleset restricting branch creation/deletion and confirm it excludes `gh-readonly-queue/**`.
 Separately, confirm "Require merge queue" itself is still checked in `develop`'s branch protection settings — it's a
-setting that's easy to assume is still on. See [Configuration](Configuration.md#merge-queue-develop).
+setting that's easy to assume is still on. See [Configuration][configuration-merge-queue].
 
 ## cspell flags a word in the editor that CI doesn't (or the reverse), despite the same `en-GB` config either way
 
@@ -237,3 +238,6 @@ tool's auto-discovery — the root `cspell.json` shim (cspell's own auto-discove
 filename) and `.vscode/settings.json` (VS Code requires that exact name) are both examples — it needs its own
 `/* eslint-disable jsonc/no-comments */` at the top of the file. `.config/.markdownlint-cli2.jsonc` doesn't need this,
 since it can just stay a `.jsonc` file.
+
+[installation-setup]: https://github.com/NinjaMonkeyGames/gamemaker-project-template/wiki/Installation#2-run-setup-projectsh
+[configuration-merge-queue]: https://github.com/NinjaMonkeyGames/gamemaker-project-template/wiki/Configuration#merge-queue-develop
