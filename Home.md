@@ -1,4 +1,4 @@
-# sandbox-test wiki
+# gamemaker-project-template wiki
 
 This wiki covers day-to-day operation of this repository's CI/CD setup: a Gitflow-style branching model wired up to
 GitHub Actions and semantic-release, built for GameMaker projects but not GameMaker-specific in how the pipeline
