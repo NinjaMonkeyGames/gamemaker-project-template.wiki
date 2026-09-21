@@ -14,11 +14,12 @@ that URL) — since that's a completely different repository with a completely d
 match, and semantic-release refuses to publish, reporting the branch as "behind" no matter how up to date it actually
 is.
 
-**Fix:** open `package.json` and check `repository.url` (and while you're there, `name`, `description`, `homepage`,
-and `bugs.url`) — they should describe your actual project, not `sandbox-test`. Update `repository.url` to
-`git+https://github.com/<your-org>/<your-repo>.git` and push. See
-[Installation](Installation.md#2-update-packagejson-before-doing-anything-else) — this is the step most likely to get
-skipped when generating a new project from the template, since nothing fails until the first release attempt.
+**Fix:** `setup-project.sh` (see [Installation](Installation.md#2-run-setup-projectsh)) patches `repository.url`
+(along with `name`, `description`, `homepage`, and `bugs.url`) automatically as part of its one-time setup run — this
+is the step most likely to get skipped when generating a new project from the template, since nothing fails until
+the first release attempt. If the script was never run, or the project has since moved to a different GitHub org/user
+than the one it was generated under, open `package.json` and check `repository.url` by hand — it should describe your
+actual project, not `sandbox-test`. Update it to `git+https://github.com/<your-org>/<your-repo>.git` and push.
 
 ## Duplicate `Signed-off-by` lines in the squash-merge commit box
 
@@ -163,7 +164,7 @@ wildcard target. Confirmed independently for each:
 
 - cspell's `.` and `**` targets both skip `.config/`/`.github/` identically — this isn't a `.` vs `**` distinction,
   it's cspell's baseline glob behaviour either way.
-- `markdownlint-cli2` special-cases a bare `.` target down to `*.{md, markdown}` in the current directory only,
+- `markdownlint-cli2` special-cases a bare `.` target down to `*.{md,markdown}` in the current directory only,
   documented in its own `--help` text — non-recursive, dot-directories or not.
 - bash's `**` globstar never matches a dot-directory even with `shopt -s globstar` enabled — confirmed directly:
   `**/*.sh` never matched `.config/gm-fail.sh`.
@@ -173,7 +174,7 @@ wildcard target. Confirmed independently for each:
 - cspell: pass `--dot` (`preview.yaml`'s cspell job).
 - markdownlint-cli2: target `"**/*.md"` explicitly, not a bare `.` — `**` alone is wrong too, since
   markdownlint-cli2 treats anything the glob matches as a markdown candidate regardless of extension.
-- shellcheck (a hand-rolled step, not a flag on the tool itself): use `find. -name "*.sh" -not -path
+- shellcheck (a hand-rolled step, not a flag on the tool itself): use `find . -name "*.sh" -not -path
   "./node_modules/*"` instead of a glob (`preview.yaml`'s shellcheck job).
 
 Worth checking for before adding a new "run this tool against every file in the repo" step: don't assume a bare `.`
@@ -194,7 +195,7 @@ need to be spell-checked while editing.
 
 ## VS Code's ESLint extension reports "Could not find config file"
 
-**Symptom:** When opening any file in the editor, the ESLint extension's output log shows `Error: Could not find config
+**Symptom:** opening any file in the editor, the ESLint extension's output log shows `Error: Could not find config
 file`, even though `npx eslint --config .config/eslint.config.js .` works fine from a terminal.
 
 **Cause:** ESLint's flat-config auto-discovery only looks for a default-named `eslint.config.js` in the current
@@ -226,13 +227,13 @@ root regardless of where it lives, removing the ambiguity outright.
 **Symptom:** adding a `/* comment */` to a `.json` file gets flagged by ESLint with `Unexpected comment`, but the same
 comment in a `.jsonc` file is accepted without complaint.
 
-**Cause:** This is deliberate, not a bug. `.config/eslint.config.js` scopes the `jsonc/no-comments` rule to
+**Cause:** this is deliberate, not a bug. `.config/eslint.config.js` scopes the `jsonc/no-comments` rule to
 `**/*.json` only, using `eslint-plugin-jsonc`'s own preset split — its `recommended-with-json` config turns the rule
 on, `recommended-with-jsonc` doesn't. The `.jsonc` extension exists specifically to allow comments; plain `.json`
 doesn't.
 
-**Fix/workaround:** If a file needs to hold comments but must keep the literal `.json` extension for some other
-tool's auto-discovery — the root `cspell.json` shim (cspell's own auto-discovery only recognises that exact
+**Fix/workaround:** if a file needs to hold comments but must keep the literal `.json` extension for some other
+tool's auto-discovery — the root `cspell.json` shim (cspell's own auto-discovery only recognizes that exact
 filename) and `.vscode/settings.json` (VS Code requires that exact name) are both examples — it needs its own
 `/* eslint-disable jsonc/no-comments */` at the top of the file. `.config/.markdownlint-cli2.jsonc` doesn't need this,
 since it can just stay a `.jsonc` file.
