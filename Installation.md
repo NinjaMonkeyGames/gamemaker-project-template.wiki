@@ -6,10 +6,10 @@ to that.
 
 ## 1. Generate the repo from the template
 
-Use GitHub's "Use this template" button on `NinjaMonkeyGames/sandbox-test` rather than forking it. This gives the new
-repo its own independent git history and its own remote URL, but it copies every file — including `package.json` —
-byte for byte. That last part matters: several fields in `package.json` still describe the *template*, not your new
-project, until step 2 below changes them.
+Use GitHub's "Use this template" button on `NinjaMonkeyGames/gamemaker-project-template` rather than forking it.
+This gives the new repo its own independent git history and its own remote URL, but it copies every file —
+including `package.json` — byte for byte. That last part matters: several fields in `package.json` still describe
+the *template*, not your new project, until step 2 below changes them.
 
 ## 2. Run `setup-project.sh`
 
@@ -35,9 +35,9 @@ The same run also patches `package.json`'s own project-identity fields — `name
 rather than assuming it's still `sandbox-test`. `repository.url` is the field that matters functionally, not just
 cosmetically: `release.config.js` doesn't set an explicit `repositoryUrl` for semantic-release, so semantic-release
 falls back to reading it from this field, and a stale value pointing at the template repo makes every release run
-fail — see the first entry in [FAQ](FAQ.md) for exactly what that looks like. This assumes the project stays under
+fail — see the first entry in [FAQ][faq] for exactly what that looks like. This assumes the project stays under
 the same GitHub org/user the template was generated under; if it doesn't, fix `repository.url` (and `homepage`/
-`bugs.url`, if it matters to you) by hand afterward. `author` is left untouched either way — update it yourself if it
+`bugs.url`, if it matters to you) by hand afterwards. `author` is left untouched either way — update it yourself if it
 should differ from the template's.
 
 Commit the result before you push anything else. It costs nothing to do this first, and the failure mode if you skip
@@ -69,7 +69,7 @@ under `.config/`. Accept the "install recommended extensions" prompt the first t
 setup is needed.
 
 If an extension reports an error that doesn't match what running the same tool from a terminal shows — or flags
-something the CI job doesn't, or the reverse — check [FAQ](FAQ.md) first. Several entries there are specifically about
+something the CI job doesn't, or the reverse — check [FAQ][faq] first. Several entries there are specifically about
 editor-vs-CLI or editor-vs-CI discrepancies in these integrations, not actual bugs in the underlying config.
 
 ## 4. Set up the GitHub App credentials
@@ -87,13 +87,13 @@ token from these at the start of every run via `actions/create-github-app-token@
 
 This isn't optional scaffolding — without it, `release.yaml` can't push the version-bump commit, and the bot identity
 also needs to be listed as a bypass actor on `master`/`develop`'s "require pull request" branch protection rule, or
-its pushes get rejected outright. See [Configuration](Configuration.md) for the branch protection side of this.
+its pushes get rejected outright. See [Configuration][configuration] for the branch protection side of this.
 
 ## 5. Configure branch protection and repository settings
 
 Once secrets are in place, the remaining setup is all on GitHub's side — branch protection rules, the `preview`
 deployment environment, and (optionally) merge queue and creation/deletion rulesets. All of that is covered in
-[Configuration](Configuration.md).
+[Configuration][configuration].
 
 ## 6. Verify it actually works
 
@@ -103,3 +103,6 @@ the `preview` checks run — `commitlint`, `markdownlint`, `cspell`, `shellcheck
 release/* cut happen) and confirm `release.yaml` runs and semantic-release completes without the branch-behind error
 mentioned above — that's the clearest signal that step 2's `package.json` patch left `repository.url` pointing at the
 right place.
+
+[faq]: https://github.com/NinjaMonkeyGames/gamemaker-project-template/wiki/FAQ
+[configuration]: https://github.com/NinjaMonkeyGames/gamemaker-project-template/wiki/Configuration
