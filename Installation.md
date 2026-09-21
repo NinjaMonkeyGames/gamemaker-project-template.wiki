@@ -9,7 +9,7 @@ to that.
 Use GitHub's "Use this template" button on `NinjaMonkeyGames/sandbox-test` rather than forking it. This gives the new
 repo its own independent git history and its own remote URL, but it copies every file — including `package.json` —
 byte for byte. That last part matters: several fields in `package.json` still describe the *template*, not your new
-project, until you change them.
+project, until step 2 below changes them.
 
 ## 2. Run `setup-project.sh`
 
@@ -30,28 +30,20 @@ placeholder itself — so the substitution can stay a plain literal replace rath
 regex-special characters. `.git/` is never touched, and the script's last step writes a starter commit message to
 `.git/COMMIT_EDITMSG`, so the `git commit` that records this rename already has one ready to go.
 
-This is a separate rename from the `package.json` fields in step 3 below — this step is only about the GameMaker
-project's own name; nothing requires it to match whatever you set `package.json`'s `name` field to.
+The same run also patches `package.json`'s own project-identity fields — `name`, `description`, `homepage`,
+`bugs.url`, and `repository.url` — to match, reading whatever `package.json`'s current `name` field actually holds
+rather than assuming it's still `sandbox-test`. `repository.url` is the field that matters functionally, not just
+cosmetically: `release.config.js` doesn't set an explicit `repositoryUrl` for semantic-release, so semantic-release
+falls back to reading it from this field, and a stale value pointing at the template repo makes every release run
+fail — see the first entry in [FAQ](FAQ.md) for exactly what that looks like. This assumes the project stays under
+the same GitHub org/user the template was generated under; if it doesn't, fix `repository.url` (and `homepage`/
+`bugs.url`, if it matters to you) by hand afterward. `author` is left untouched either way — update it yourself if it
+should differ from the template's.
 
-## 3. Update `package.json` before doing anything else
-
-Open `package.json` at the repo root and update every field that identifies the project:
-
-- `name` — should be your new project's name, not `sandbox-test`.
-- `description`
-- `homepage` — points at `.../NinjaMonkeyGames/sandbox-test#readme` in the template; update the repo name.
-- `bugs.url` — same, points at the template's issues page.
-- `repository.url` — this one is the important one. It's not just cosmetic: `release.config.js` doesn't set an
-  explicit `repositoryUrl` for semantic-release, so semantic-release falls back to reading it from this field. If
-  it's left pointing at the template repo, every release run will compare your local branch against the *template's*
-  remote instead of your actual one — see the first entry in [FAQ](FAQ.md) for exactly what that looks like when it
-  breaks.
-- `author`, if it should differ from the template's.
-
-Commit that change before you push anything else. It costs nothing to do this first and the failure mode if you skip
+Commit the result before you push anything else. It costs nothing to do this first, and the failure mode if you skip
 it doesn't show up until your first release attempt, by which point it's less obvious what caused it.
 
-## 4. Local development setup
+## 3. Local development setup
 
 Requirements:
 
@@ -80,7 +72,7 @@ If an extension reports an error that doesn't match what running the same tool f
 something the CI job doesn't, or the reverse — check [FAQ](FAQ.md) first. Several entries there are specifically about
 editor-vs-CLI or editor-vs-CI discrepancies in these integrations, not actual bugs in the underlying config.
 
-## 5. Set up the GitHub App credentials
+## 4. Set up the GitHub App credentials
 
 The pipeline authenticates its own commits and pushes (release version bumps, the changelog commit, the master →
 develop sync PR) as a GitHub App bot — `nmg-bot[bot]` in this repo — rather than as the default `GITHUB_TOKEN` or a
@@ -97,16 +89,17 @@ This isn't optional scaffolding — without it, `release.yaml` can't push the ve
 also needs to be listed as a bypass actor on `master`/`develop`'s "require pull request" branch protection rule, or
 its pushes get rejected outright. See [Configuration](Configuration.md) for the branch protection side of this.
 
-## 6. Configure branch protection and repository settings
+## 5. Configure branch protection and repository settings
 
 Once secrets are in place, the remaining setup is all on GitHub's side — branch protection rules, the `preview`
 deployment environment, and (optionally) merge queue and creation/deletion rulesets. All of that is covered in
 [Configuration](Configuration.md).
 
-## 7. Verify it actually works
+## 6. Verify it actually works
 
 Push a `feature/*` branch with a single conventional, signed-off commit and open a PR into `develop`. You should see
 the `preview` checks run — `commitlint`, `markdownlint`, `cspell`, `shellcheck`, `eslint`, `gm-cli-tests`, and
 `gm-cli-compile` — and a `lint-pr-message` check appear on the PR. Merge it, then push directly to `develop` (or let a
-release/* cut happen) and confirm `release.yaml` runs. Semantic-release completes without the branch-behind error
-mentioned above — that's the clearest signal that step 3 was done correctly.
+release/* cut happen) and confirm `release.yaml` runs and semantic-release completes without the branch-behind error
+mentioned above — that's the clearest signal that step 2's `package.json` patch left `repository.url` pointing at the
+right place.
