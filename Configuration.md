@@ -51,7 +51,7 @@ ruleset's "Restrict creations" / "Restrict deletions" as an *allowlist-exclusion
 exclusions will break the branches the workflow itself needs to create.
 
 This does **not** prevent two `release/*` branches from coexisting (both conform to the `release/**` pattern) — see
-the `EPRERELEASEBRANCHES` entry in [FAQ](FAQ.md) for why that matters and what actually prevents it.
+the `EPRERELEASEBRANCHES` entry in [FAQ][faq] for why that matters and what actually prevents it.
 
 ## Config files reference
 
@@ -62,12 +62,12 @@ plugin, rather than a built-in rule.
 
 `.config/commitlint.pr-message.config.mjs` is the same rules with only the two signed-off-by rules turned off. Used
 by `pr-title-lint.yaml` against a `feature/*` → `develop` PR's assembled title+body, since GitHub carries the real
-signature forward to the squash commit automatically — see [FAQ](FAQ.md).
+signature forward to the squash commit automatically — see [FAQ][faq].
 
 `.config/commitlint.signed-off-only.config.mjs` is the inverse of the file above: it keeps only the two signed-off-by
 rules and turns everything else off. Used by `pr-title-lint.yaml`'s "Lint signed-off-by (full commit range, excluding
 merges)" step to check every individual commit in a `feature/*` PR's range, not just the PR's assembled title+body —
-see [FAQ](FAQ.md) for why the tip-only check elsewhere isn't enough on its own.
+see [FAQ][faq] for why the tip-only check elsewhere isn't enough on its own.
 
 `.config/release.config.js` is semantic-release's own config: the branch → channel/prerelease mapping (`master`
 stable, `develop` beta, `release/*` rc) and the plugin pipeline.
@@ -82,7 +82,7 @@ instead of a plain `git push`, so it shows up as Verified.
 `preview.yaml`'s markdownlint job.
 
 `.config/cspell.json` holds cspell's dictionary and rules — custom words, `ignorePaths`, and `"dictionaries":
-["!k8s"]` (see [FAQ](FAQ.md) for why that last one is there). A separate `cspell.json` at the repo root
+["!k8s"]` (see [FAQ][faq] for why that last one is there). A separate `cspell.json` at the repo root
 (`{ "import": ["./.config/cspell.json"] }`) exists only so tools that auto-discover a config at the workspace root —
 the VS Code extension, or a bare `npx cspell .` with no `--config` flag — actually find it; `preview.yaml`'s own
 cspell job doesn't depend on it, since it always passes `--config .config/cspell.json` explicitly.
@@ -91,7 +91,7 @@ cspell job doesn't depend on it, since it always passes `--config .config/cspell
 shared across more than just this repo, so its first four sections are kept as authored elsewhere; a repo-local
 "section 5" adds what this specific repo's plain JavaScript needs on top of that — Node globals, and two
 TypeScript-only rules turned off for `.js`/`.cjs`/`.mjs` files — without touching the shared sections.
-`jsonc/no-comments` is deliberately scoped to `**/*.json` only, not `**/*.jsonc` — see [FAQ](FAQ.md).
+`jsonc/no-comments` is deliberately scoped to `**/*.json` only, not `**/*.jsonc` — see [FAQ][faq].
 
 `.config/gm-fail.sh` is used by the `gm-cli-tests` job to decide pass/fail from `gm-cli run`'s own output: that
 command's exit code isn't a reliable pass/fail signal on its own, so this script scans the captured log for a literal
@@ -120,4 +120,6 @@ switch it to a `strategy: matrix`) once there's a real reason to compile-check m
 | `release/*` | rc prerelease | `1.4.0-rc.1` |
 
 `hotfix/*` deliberately has no semantic-release run of its own — it's not listed in `release.config.js`'s `branches`
-array or in `release.yaml`'s trigger. If that ever changes, update both files together.
+array or in `release.yaml`'s trigger. If that ever changes, both files need updating together.
+
+[faq]: https://github.com/NinjaMonkeyGames/gamemaker-project-template/wiki/FAQ
