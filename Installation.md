@@ -16,54 +16,59 @@ the *template*, not your new project, until step 3 below changes them.
 The template ships with a placeholder GameMaker project named `grid-utility-professional` — a folder of that name at
 the repo root holding a real, working `.yyp` project, referenced by name in `preview.yaml`'s `gm-cli-tests` and
 `gm-cli-compile` jobs (`working-directory: ./grid-utility-professional`) and in `.config/gm-fail.sh`'s invocation in
-the same file. This is a manual step, not something `setup-project.sh` (next) does for you: delete
-`grid-utility-professional/` and put your own GameMaker project in its place. A real project's own internal file and
-folder names have nothing to do with this template's placeholder name, so renaming them to match isn't something a
-script can safely do — replacing the folder's contents outright is the only approach that doesn't risk mangling your
-own project.
+the same file. This is a manual step: delete `grid-utility-professional/` and put your own GameMaker project in its
+place. A real project's own internal file and folder names have nothing to do with this template's placeholder
+name, so renaming them to match isn't something a blind find-and-replace can safely do — replacing the folder's
+contents outright is the only approach that doesn't risk mangling your own project.
 
 If you keep the folder named `grid-utility-professional`, nothing else needs to change. If you rename it, also
 update both `working-directory: ./grid-utility-professional` lines in `preview.yaml` (`gm-cli-tests` and
 `gm-cli-compile`) and the `.config/gm-fail.sh` invocation in the same file, to match.
 
-## 3. Run `setup-project.sh`
+## 3. Set this project's identity
 
-`setup-project.sh`, at the repo root, sets this *pipeline* project's identity — not the GameMaker project — across
-four files: `package.json`, `package-lock.json`, `README.md`, and `CONTRIBUTING.md`. Run it once:
+This *pipeline* project's identity — not the GameMaker project's — lives in four files: `package.json`,
+`package-lock.json`, `README.md`, and `CONTRIBUTING.md`. All four still describe the template itself until you edit
+them by hand; there's no script for this, since it's a handful of one-time text edits, not something worth
+depending on Node/bash (or a shell at all) to do for you.
+
+In `package.json`, set these fields, replacing `<org>` with the GitHub org/user the new project lives under and
+`<name>` with the project's own name:
+
+- `name`: `<name>`
+- `version`: `0.1.0` — reset this even if the template itself has been through several releases. GitHub's "Use this
+  template" flow always starts the new repo from a single fresh commit with no tags, and semantic-release computes
+  the next real version from tags in *this* repo's own — empty — history, not from `package.json`'s version field,
+  which gets overwritten by `@semantic-release/npm` the moment a real release runs anyway.
+- `description`: `<name>`
+- `homepage`: `https://github.com/<org>/<name>#readme`
+- `bugs.url`: `https://github.com/<org>/<name>/issues`
+- `repository.url`: `git+https://github.com/<org>/<name>.git` (leave `repository.type` as `git`)
+- `author`: `<org>`
+
+Then, from the repo root:
 
 ```bash
-./setup-project.sh
+npm install
 ```
 
-(`chmod +x setup-project.sh` first if it isn't already executable, or run `bash setup-project.sh` instead.) It asks
-for two things, not one: the GitHub org/user the new project lives under, and the project's own name. Both are
-needed because `package.json`'s URLs, and every "NinjaMonkeyGames/gamemaker-project-template" mention in
-README.md/CONTRIBUTING.md, encode both halves — a rename of just the project name would leave the org half of every
-URL still pointing at this template's own org. It shows exactly what it's about to change and asks you to type
-`CONFIRM` before doing anything. The org accepts letters, digits, and hyphens (GitHub's own org/user naming rules);
-the project name accepts letters, digits, hyphens, and underscores — both keep every substitution a plain literal
-replace. `.git/` is never touched, and the script's last step writes a starter commit message to
-`.git/COMMIT_EDITMSG`, so the `git commit` that records this setup already has one ready to go.
+This regenerates `package-lock.json` from the `package.json` you just edited, so its own top-level and
+`packages[""]` `name`/`version` fields stay in sync — don't hand-edit the lockfile itself; `npm ci` (used in
+[step 4](#4-local-development-setup) and by CI) refuses to run if the two drift apart, and a generated file that size
+is much easier to get subtly wrong by hand than to regenerate.
 
-In `package.json`, this sets `name`, `description` (to the new project name), `homepage`, `bugs.url`, and
-`repository.url` (all built from the org and name you entered), `author` (set to the org), and resets `version` to
-`0.1.0`. That reset is safe regardless of how many releases this template itself has been through: GitHub's "Use
-this template" flow always starts the new repo from a single fresh commit with no tags, and semantic-release
-computes the next real version from tags in *this* repo's own — empty — history, not from `package.json`'s version
-field, which gets overwritten by `@semantic-release/npm` the moment a real release runs anyway. `package-lock.json`'s
-own `name`/`version` are kept in sync with it, since `npm ci` refuses to run if the two drift apart.
-
-In README.md and CONTRIBUTING.md, every case-insensitive mention of `NinjaMonkeyGames` is replaced with the new org,
-and every mention of `gamemaker-project-template` is replaced with the new project name.
+In `README.md` and `CONTRIBUTING.md`, find and replace every mention of `NinjaMonkeyGames` with `<org>` (use a
+case-insensitive replace — the org name isn't guaranteed to appear with consistent capitalization in prose) and
+every mention of `gamemaker-project-template` with `<name>` (a normal, case-sensitive replace — this one's always a
+literal repo slug).
 
 `repository.url` is the field that matters functionally, not just cosmetically: `release.config.js` doesn't set an
 explicit `repositoryUrl` for semantic-release, so semantic-release falls back to reading it from this field, and a
 stale value pointing at the template repo makes every release run fail — see the first entry in [FAQ][faq] for
 exactly what that looks like.
 
-This script doesn't touch anything outside those four files — in particular, it doesn't upload anything to GitHub.
-If this repo has a `branch-protection-rules/` folder, uploading those rulesets to the new repo is a manual step —
-see [Configuration][configuration].
+None of this uploads anything to GitHub. If this repo has a `branch-protection-rules/` folder, uploading those
+rulesets to the new repo is a separate manual step — see [Configuration][configuration].
 
 Commit the result before you push anything else. It costs nothing to do this first, and the failure mode if you skip
 it doesn't show up until your first release attempt, by which point it's less obvious what caused it.
