@@ -58,12 +58,12 @@ and every mention of `gamemaker-project-template` is replaced with the new proje
 
 `repository.url` is the field that matters functionally, not just cosmetically: `release.config.js` doesn't set an
 explicit `repositoryUrl` for semantic-release, so semantic-release falls back to reading it from this field, and a
-stale value pointing at the template repo makes every release run fail — see the first entry in [[FAQ](https://github.com/NinjaMonkeyGames/gamemaker-project-template/wiki/FAQ)][faq] for
+stale value pointing at the template repo makes every release run fail — see the first entry in [FAQ][faq] for
 exactly what that looks like.
 
 This script doesn't touch anything outside those four files — in particular, it doesn't upload anything to GitHub.
 If this repo has a `branch-protection-rules/` folder, uploading those rulesets to the new repo is a manual step —
-see [[Configuration](https://github.com/NinjaMonkeyGames/gamemaker-project-template/wiki/Configuration)][configuration].
+see [Configuration][configuration].
 
 Commit the result before you push anything else. It costs nothing to do this first, and the failure mode if you skip
 it doesn't show up until your first release attempt, by which point it's less obvious what caused it.
@@ -94,7 +94,7 @@ under `.config/`. Accept the "install recommended extensions" prompt the first t
 setup is needed.
 
 If an extension reports an error that doesn't match what running the same tool from a terminal shows — or flags
-something the CI job doesn't, or the reverse — check [[FAQ](https://github.com/NinjaMonkeyGames/gamemaker-project-template/wiki/FAQ)][faq] first. Several entries there are specifically about
+something the CI job doesn't, or the reverse — check [FAQ][faq] first. Several entries there are specifically about
 editor-vs-CLI or editor-vs-CI discrepancies in these integrations, not actual bugs in the underlying config.
 
 ## 5. Set up the GitHub App credentials
@@ -112,15 +112,38 @@ token from these at the start of every run via `actions/create-github-app-token@
 
 This isn't optional scaffolding — without it, `release.yaml` can't push the version-bump commit, and the bot identity
 also needs to be listed as a bypass actor on `master`/`develop`'s "require pull request" branch protection rule, or
-its pushes get rejected outright. See [[Configuration](https://github.com/NinjaMonkeyGames/gamemaker-project-template/wiki/Configuration)][configuration] for the branch protection side of this.
+its pushes get rejected outright. See [Configuration][configuration] for the branch protection side of this.
 
-## 6. Configure branch protection and repository settings
+## 6. Set up deployment environments
 
-Once secrets are in place, the remaining setup is all on GitHub's side — branch protection rules, the `preview`
-deployment environment, and (optionally) merge queue and creation/deletion rulesets. All of that is covered in
-[[Configuration](https://github.com/NinjaMonkeyGames/gamemaker-project-template/wiki/Configuration)][configuration].
+This pipeline uses four GitHub Environments: `preview`, `development`, `staging`, and `production`. None of them
+exist until you create them yourself under Settings → Environments — generating a new project from the template
+doesn't bring any of them along, and GitHub will silently auto-create a bare, unprotected one the first time a
+workflow run references a name that doesn't exist yet. Nothing breaks if you skip this step, but you also get none of
+the actual protection until you set each one up by hand: required reviewers, environment-scoped secrets, wait
+timers, and so on, one environment at a time.
 
-## 7. Verify it actually works
+`preview.yaml`'s `commitlint`, `markdownlint`, and `cspell` jobs declare the `preview` environment purely so GitHub
+records a "preview" Deployment against the commit — it only matters if a "Require deployments to succeed: preview"
+branch protection rule is ever reintroduced (one was tried once and removed, since it broke GitHub's auto-merge
+feature outright), so right now it's inert but harmless, and worth knowing about before "helpfully" removing it.
+`development`, `staging`, and `production` are the three environments `deploy.yaml`'s `deploy` job actually deploys
+to: `detect-environment.yaml` resolves `develop` to `development`, `release/*`/`hotfix/*` to `staging`, and `master`
+to `production` (see that file for the full mapping) — `deploy.yaml`'s own `deploy` job explicitly skips `preview`,
+since `preview.yaml` handles that one instead.
+
+`deploy.yaml`'s `deploy` job is presently a placeholder (a `TODO` echo, not a real deploy step), so there's no
+urgency in creating `development`/`staging`/`production` until real deploy steps replace it — but that's the moment
+to add a required-reviewers rule on `production` at the very least, since nothing else in this pipeline gates a real
+deploy from happening automatically.
+
+## 7. Configure branch protection and repository settings
+
+Once secrets are in place, the remaining GitHub-side setup is branch protection rules on `master`/`develop` and
+(optionally) merge queue and creation/deletion rulesets. None of these exist until you create them yourself; all of
+it is covered in [Configuration][configuration].
+
+## 8. Verify it actually works
 
 Push a `feature/*` branch with a single conventional, signed-off commit and open a PR into `develop`. You should see
 the `preview` checks run — `commitlint`, `markdownlint`, `cspell`, `shellcheck`, `eslint`, `gm-cli-tests`, and
