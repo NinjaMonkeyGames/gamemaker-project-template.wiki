@@ -6,23 +6,15 @@ a map of what each checked-in config file controls. For the branching model and 
 
 ## Repository secrets
 
-| Secret | Used by | Purpose |
-| --- | --- | --- |
-| `APP_ID` | `release.yaml`, `sync-master-to-develop.yaml` | GitHub App ID for the `nmg-bot` installation token. |
-| `APP_PRIVATE_KEY` | `release.yaml`, `sync-master-to-develop.yaml` | Private key for the same App. |
+| Secret            | Used by                                       | Purpose                                      |
+|-------------------|-----------------------------------------------|----------------------------------------------|
+| `APP_ID`          | `release.yaml`, `sync-master-to-develop.yaml` | App ID for the `nmg-bot` installation token. |
+| `APP_PRIVATE_KEY` | `release.yaml`, `sync-master-to-develop.yaml` | Private key for the same App.                |
 
 The App installed with these credentials needs contents, issues, and pull-requests write permissions, and
 `nmg-bot[bot]` (its bot identity) must be listed as a bypass actor wherever `master`/`develop` require pull requests —
 otherwise its own pushes (version-bump commits, sync PRs) get rejected by the same rule meant to stop humans from
 pushing directly.
-
-## Environments
-
-The `preview` environment is declared on `preview.yaml`'s `commitlint`, `markdownlint`, and `cspell` jobs. Its only
-purpose is to make GitHub record an actual "preview" Deployment against the commit, which matters only if a "Require
-deployments to succeed: preview" branch protection rule is ever reintroduced. That rule was tried once and removed —
-it broke GitHub's auto-merge feature outright — so right now the environment declaration is inert but harmless, and
-worth knowing about before "helpfully" removing it.
 
 ## Branch protection
 
@@ -46,7 +38,7 @@ setting.
 ### Restricting branch names
 
 If you want to block ad-hoc branch names (e.g. `my/drunken/branch`) without breaking the documented workflow, scope a
-ruleset's "Restrict creations" / "Restrict deletions" as an *allowlist-exclusion*: target `**`, then exclude `master`,
+ruleset's "Restrict creations" / "Restrict deletions" as an _allowlist-exclusion_: target `**`, then exclude `master`,
 `develop`, `feature/**`, `release/**`, `hotfix/**`, and `gh-readonly-queue/**`. A blanket restriction with no
 exclusions will break the branches the workflow itself needs to create.
 
@@ -113,11 +105,11 @@ switch it to a `strategy: matrix`) once there's a real reason to compile-check m
 
 ## Branch → release channel mapping
 
-| Branch | Channel | Example version |
-| --- | --- | --- |
-| `master` | stable | `1.4.0` |
-| `develop` | beta prerelease | `1.4.0-beta.1` |
-| `release/*` | rc prerelease | `1.4.0-rc.1` |
+| Branch      | Channel         | Example version |
+| ----------- | --------------- | --------------- |
+| `master`    | stable          | `1.4.0`         |
+| `develop`   | beta prerelease | `1.4.0-beta.1`  |
+| `release/*` | rc prerelease   | `1.4.0-rc.1`    |
 
 `hotfix/*` deliberately has no semantic-release run of its own — it's not listed in `release.config.js`'s `branches`
 array or in `release.yaml`'s trigger. If that ever changes, both files need updating together.
