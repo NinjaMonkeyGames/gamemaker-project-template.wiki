@@ -9,7 +9,7 @@ to that.
 Use GitHub's "Use this template" button on `NinjaMonkeyGames/gamemaker-project-template` rather than forking it.
 This gives the new repo its own independent git history and its own remote URL, but it copies every file —
 including `package.json` — byte for byte. That last part matters: several fields in `package.json` still describe
-the *template*, not your new project, until step 3 below changes them.
+the _template_, not your new project, until step 3 below changes them.
 
 ## 2. Replace the example GameMaker project
 
@@ -27,7 +27,7 @@ update both `working-directory: ./grid-utility-professional` lines in `preview.y
 
 ## 3. Set this project's identity
 
-This *pipeline* project's identity — not the GameMaker project's — lives in four files: `package.json`,
+This _pipeline_ project's identity — not the GameMaker project's — lives in four files: `package.json`,
 `package-lock.json`, `README.md`, and `CONTRIBUTING.md`. All four still describe the template itself until you edit
 them by hand; there's no script for this, since it's a handful of one-time text edits, not something worth
 depending on Node/bash (or a shell at all) to do for you.
@@ -38,7 +38,7 @@ In `package.json`, set these fields, replacing `<org>` with the GitHub org/user 
 - `name`: `<name>`
 - `version`: `0.1.0` — reset this even if the template itself has been through several releases. GitHub's "Use this
   template" flow always starts the new repo from a single fresh commit with no tags, and semantic-release computes
-  the next real version from tags in *this* repo's own — empty — history, not from `package.json`'s version field,
+  the next real version from tags in _this_ repo's own — empty — history, not from `package.json`'s version field,
   which gets overwritten by `@semantic-release/npm` the moment a real release runs anyway.
 - `description`: `<name>`
 - `homepage`: `https://github.com/<org>/<name>#readme`
@@ -128,14 +128,20 @@ workflow run references a name that doesn't exist yet. Nothing breaks if you ski
 the actual protection until you set each one up by hand: required reviewers, environment-scoped secrets, wait
 timers, and so on, one environment at a time.
 
+`detect-environment.yaml` resolves each triggering branch to exactly one of these environments:
+
+| Branch pattern          | Environment   | Handled by                      |
+| ----------------------- | ------------- | ------------------------------- |
+| `feature/*`             | `preview`     | `preview.yaml` (CI checks only) |
+| `develop`               | `development` | `deploy.yaml`'s `deploy` job    |
+| `release/*`, `hotfix/*` | `staging`     | `deploy.yaml`'s `deploy` job    |
+| `master`                | `production`  | `deploy.yaml`'s `deploy` job    |
+
 `preview.yaml`'s `commitlint`, `markdownlint`, and `cspell` jobs declare the `preview` environment purely so GitHub
 records a "preview" Deployment against the commit — it only matters if a "Require deployments to succeed: preview"
 branch protection rule is ever reintroduced (one was tried once and removed, since it broke GitHub's auto-merge
 feature outright), so right now it's inert but harmless, and worth knowing about before "helpfully" removing it.
-`development`, `staging`, and `production` are the three environments `deploy.yaml`'s `deploy` job actually deploys
-to: `detect-environment.yaml` resolves `develop` to `development`, `release/*`/`hotfix/*` to `staging`, and `master`
-to `production` (see that file for the full mapping) — `deploy.yaml`'s own `deploy` job explicitly skips `preview`,
-since `preview.yaml` handles that one instead.
+`deploy.yaml`'s own `deploy` job explicitly skips `preview`, since `preview.yaml` handles that one instead.
 
 `deploy.yaml`'s `deploy` job is presently a placeholder (a `TODO` echo, not a real deploy step), so there's no
 urgency in creating `development`/`staging`/`production` until real deploy steps replace it — but that's the moment
