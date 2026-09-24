@@ -29,8 +29,7 @@ update both `working-directory: ./grid-utility-professional` lines in `preview.y
 
 This _pipeline_ project's identity — not the GameMaker project's — lives in four files: `package.json`,
 `package-lock.json`, `README.md`, and `CONTRIBUTING.md`. All four still describe the template itself until you edit
-them by hand; there's no script for this, since it's a handful of one-time text edits, not something worth
-depending on Node/bash (or a shell at all) to do for you.
+them by hand.
 
 In `package.json`, set these fields, replacing `<org>` with the GitHub org/user the new project lives under and
 `<name>` with the project's own name:
