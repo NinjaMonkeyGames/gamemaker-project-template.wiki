@@ -98,8 +98,8 @@ under `.config/`. Accept the "install recommended extensions" prompt the first t
 setup is needed.
 
 If an extension reports an error that doesn't match what running the same tool from a terminal shows — or flags
-something the CI job doesn't, or the reverse — check [FAQ][faq] first. Several entries there are specifically about
-editor-vs-CLI or editor-vs-CI discrepancies in these integrations, not actual bugs in the underlying config.
+something the CI job doesn't, or the reverse — check [FAQ][faq] first. A couple of entries there are specifically
+about editor-vs-CLI or editor-vs-CI discrepancies in these integrations, not actual bugs in the underlying config.
 
 ## 5. Set up the GitHub App credentials
 
